@@ -1,25 +1,32 @@
-export type Category = "Application" | "Website" | "Resource";
+export type Category = "Application" | "Website" | "Misc" | "Presentation";
 
-export const CATEGORIES: Category[] = ["Application", "Website", "Resource"];
+export const CATEGORIES: Category[] = ["Application", "Website", "Misc", "Presentation"];
 
 export interface Project {
   id: string;
   name: string;
-  url: string;
-  /** Only apps with a live backend expose this — Resources typically won't. */
+  /** Omitted for Presentation-category items — those render as an inline embed instead of a link. */
+  url?: string;
+  /** Only apps with a live backend expose this — Misc/Presentation entries typically won't. */
   statusEndpoint?: string;
   category: Category;
   tagline: string;
   description: string;
   tags: string[];
+  /** Presentation-category items only — rendered as a responsive iframe instead of a link card. */
+  embedUrl?: string;
 }
 
 /**
- * Single source of truth for everything shown on the portfolio and (for
- * anything with a statusEndpoint) the private dashboard. Adding a new item
- * to either surface is one entry here — apps that expose the shared
- * {app, url, stats, updatedAt} contract at `statusEndpoint` get picked up by
- * the dashboard automatically; plain Resources just omit that field.
+ * Single source of truth for every built app/site shown on the portfolio
+ * and (for anything with a statusEndpoint) the private dashboard. Adding a
+ * new item to either surface is one entry here — apps that expose the
+ * shared {app, url, stats, updatedAt} contract at `statusEndpoint` get
+ * picked up by the dashboard automatically; Misc entries just omit that
+ * field. Presentation-category items are NOT added here — they're
+ * DB-backed (lib/getPresentations.ts) and merged into the combined list at
+ * render time in app/page.tsx, since they're managed self-service from
+ * /dashboard rather than hardcoded.
  */
 export const PROJECTS: Project[] = [
   {
@@ -54,6 +61,17 @@ export const PROJECTS: Project[] = [
     description:
       "Layers points, levels, streaks, and an unlockable rewards shop on top of Todoist's own task data — turns task completion into a habit-building game. Built and iteratively rebalanced based on real usage data, with a full points economy (loot, quests, bounties) tuned to stay motivating without being trivial.",
     tags: ["Firebase", "Real-time sync", "Game design", "Data-driven tuning"],
+  },
+  {
+    id: "solidify",
+    name: "Solidify",
+    url: "https://solidify-wheat.vercel.app",
+    statusEndpoint: "https://solidify-wheat.vercel.app/api/hub-status",
+    category: "Application",
+    tagline: "Turns a 2D image into a full 3D printable model",
+    description:
+      "Upload a photo, get back a full 3D reconstruction — not just a relief or lithophane — previewable in-browser and downloadable as STL for printing or GLB with color/texture preserved. Built around an async AI generation pipeline (upload, poll, re-host output permanently) with per-browser rate limiting and live cost tracking, since each generation is a real billed API call.",
+    tags: ["Next.js", "Postgres", "Replicate", "three.js"],
   },
   {
     id: "worldcup-radio",
