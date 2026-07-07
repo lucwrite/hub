@@ -13,3 +13,14 @@ export const bio = pgTable("bio", {
 });
 
 export type Bio = typeof bio.$inferSelect;
+
+export const presentations = pgTable("presentations", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  /** Normalized to a docs.google.com/presentation/.../embed URL on save. */
+  embedUrl: text("embed_url").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type Presentation = typeof presentations.$inferSelect;

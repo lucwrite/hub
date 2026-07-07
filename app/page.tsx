@@ -1,6 +1,6 @@
 import { PROJECTS } from "@/lib/projects";
-import { PRESENTATIONS } from "@/lib/presentations";
 import { getBio } from "@/lib/getBio";
+import { getPresentations } from "@/lib/getPresentations";
 import ProjectsList from "@/components/ProjectsList";
 
 export const dynamic = "force-dynamic";
@@ -21,17 +21,17 @@ function EmptyState({ children }: { children: React.ReactNode }) {
 }
 
 export default async function Portfolio() {
-  const bio = await getBio();
+  const [bio, presentations] = await Promise.all([getBio(), getPresentations()]);
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 py-20 sm:px-8 sm:py-32">
-      {/* Hero */}
-      <section className="mb-28">
+      {/* Hero — kept short on purpose so Projects isn't buried below the fold */}
+      <section className="mb-14">
         <h1 className="text-4xl font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7] sm:text-5xl">
           {bio.name}
         </h1>
-        <p className={`mt-4 text-xl font-medium ${ACCENT}`}>{bio.tagline}</p>
-        <p className={`mt-8 max-w-xl whitespace-pre-line text-lg leading-relaxed ${MUTED}`}>
+        <p className={`mt-3 text-xl font-medium ${ACCENT}`}>{bio.tagline}</p>
+        <p className={`mt-4 max-w-xl whitespace-pre-line text-base leading-relaxed ${MUTED}`}>
           {bio.paragraph}
         </p>
       </section>
@@ -45,23 +45,22 @@ export default async function Portfolio() {
       {/* Presentations */}
       <section className="mb-24">
         <SectionLabel>Presentations</SectionLabel>
-        {PRESENTATIONS.length === 0 ? (
+        {presentations.length === 0 ? (
           <EmptyState>Talks and workshops will show up here.</EmptyState>
         ) : (
-          <div className="flex flex-col">
-            {PRESENTATIONS.map((p, i) => (
-              <div key={p.id} className={`py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}>
-                {p.url ? (
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="group">
-                    <h3 className="text-lg font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#0071e3] dark:text-[#f5f5f7] dark:group-hover:text-[#2997ff]">
-                      {p.title}
-                    </h3>
-                  </a>
-                ) : (
-                  <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
-                )}
-                {p.date && <p className={`mt-1 text-sm ${MUTED}`}>{p.date}</p>}
-                <p className={`mt-3 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
+          <div className="flex flex-col gap-14">
+            {presentations.map((p) => (
+              <div key={p.id}>
+                <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
+                <p className={`mt-1 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
+                <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#d2d2d7] dark:border-[#424245]">
+                  <iframe
+                    src={p.embedUrl}
+                    className="h-full w-full"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
               </div>
             ))}
           </div>

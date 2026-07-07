@@ -6,7 +6,7 @@ const DEFAULT_BIO: Omit<Bio, "id" | "updatedAt"> = {
   name: "Lucas Wright",
   tagline: "Educator moving into corporate training & EdTech",
   paragraph:
-    "I'm a trained K-12 educator based in Vancouver, BC, exploring a shift into corporate training and instructional design. Alongside teaching, I build practical web tools to solve real problems I actually have — job-search automation, citation management, habit-building systems — pairing a teaching background with hands-on software development.",
+    "K-12 educator based in Vancouver, BC, moving into corporate training and EdTech. I build practical tools to solve problems I actually have — see below.",
 };
 
 /** Falls back to sensible defaults if the bio table is empty (e.g. before first save). */
