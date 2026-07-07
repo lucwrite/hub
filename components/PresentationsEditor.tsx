@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Presentation } from "@/lib/db/schema";
 
 export default function PresentationsEditor({ initial }: { initial: Presentation[] }) {
@@ -9,12 +9,18 @@ export default function PresentationsEditor({ initial }: { initial: Presentation
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
-  async function handleAdd() {
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    if (saving || !title || !description || !url) return;
+
     setSaving(true);
     setError(null);
+    setAdded(false);
     try {
       const res = await fetch("/api/presentations", {
         method: "POST",
@@ -27,6 +33,9 @@ export default function PresentationsEditor({ initial }: { initial: Presentation
       setTitle("");
       setDescription("");
       setUrl("");
+      setAdded(true);
+      titleRef.current?.focus();
+      setTimeout(() => setAdded(false), 2000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -49,10 +58,13 @@ export default function PresentationsEditor({ initial }: { initial: Presentation
 
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900">
-      <h2 className="mb-1 font-semibold text-stone-900 dark:text-stone-50">Presentations</h2>
+      <h2 className="mb-1 font-semibold text-stone-900 dark:text-stone-50">
+        Presentations {items.length > 0 && <span className="font-normal text-stone-400 dark:text-stone-500">({items.length})</span>}
+      </h2>
       <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">
-        Paste the normal Google Slides share link. Make sure sharing is set to &ldquo;Anyone with
-        the link can view&rdquo; or the embed will show an access error.
+        Paste the normal Google Slides share link, one at a time — add as many as you want.
+        Make sure sharing is set to &ldquo;Anyone with the link can view&rdquo; or the embed will
+        show an access error.
       </p>
 
       {items.length > 0 && (
@@ -76,8 +88,9 @@ export default function PresentationsEditor({ initial }: { initial: Presentation
         </ul>
       )}
 
-      <div className="flex flex-col gap-3">
+      <form onSubmit={handleAdd} className="flex flex-col gap-3">
         <input
+          ref={titleRef}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Title"
@@ -97,16 +110,16 @@ export default function PresentationsEditor({ initial }: { initial: Presentation
         />
         <div className="flex items-center gap-3">
           <button
-            type="button"
-            onClick={handleAdd}
+            type="submit"
             disabled={saving || !title || !description || !url}
             className="self-start rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
           >
             {saving ? "Adding…" : "Add presentation"}
           </button>
+          {added && <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Added — add another below</span>}
           {error && <span className="text-sm text-red-600 dark:text-red-400">{error}</span>}
         </div>
-      </div>
+      </form>
     </div>
   );
 }
