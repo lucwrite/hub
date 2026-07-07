@@ -47,7 +47,10 @@ export default async function Portfolio() {
           <div className="flex flex-col">
             {presentations.map((p, i) => (
               <div key={p.id} className={`py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}>
-                <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
+                <div className="flex items-baseline gap-2.5">
+                  <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
+                  <span className={`text-xs font-medium uppercase tracking-wide ${MUTED}`}>Presentation</span>
+                </div>
                 <p className={`mt-1 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
                 <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#d2d2d7] dark:border-[#424245]">
                   <iframe src={p.embedUrl} className="h-full w-full" allowFullScreen loading="lazy" />
