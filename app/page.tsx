@@ -1,6 +1,9 @@
 import { PROJECTS } from "@/lib/projects";
 import { PRESENTATIONS } from "@/lib/presentations";
 import { OPEN_RESOURCES } from "@/lib/resources";
+import { getBio } from "@/lib/getBio";
+
+export const dynamic = "force-dynamic";
 
 const ACCENT = "text-[#0071e3] dark:text-[#2997ff]";
 const MUTED = "text-[#6e6e73] dark:text-[#86868b]";
@@ -17,23 +20,19 @@ function EmptyState({ children }: { children: React.ReactNode }) {
   return <p className={`text-sm ${MUTED}`}>{children}</p>;
 }
 
-export default function Portfolio() {
+export default async function Portfolio() {
+  const bio = await getBio();
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 py-20 sm:px-8 sm:py-32">
       {/* Hero */}
       <section className="mb-28">
         <h1 className="text-4xl font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7] sm:text-5xl">
-          Lucas Wright
+          {bio.name}
         </h1>
-        <p className={`mt-4 text-xl font-medium ${ACCENT}`}>
-          Educator moving into corporate training &amp; EdTech
-        </p>
-        <p className={`mt-8 max-w-xl text-lg leading-relaxed ${MUTED}`}>
-          I&rsquo;m a trained K-12 educator based in Vancouver, BC, exploring a shift into
-          corporate training and instructional design. Alongside teaching, I build practical
-          web tools to solve real problems I actually have — job-search automation, citation
-          management, habit-building systems — pairing a teaching background with hands-on
-          software development.
+        <p className={`mt-4 text-xl font-medium ${ACCENT}`}>{bio.tagline}</p>
+        <p className={`mt-8 max-w-xl whitespace-pre-line text-lg leading-relaxed ${MUTED}`}>
+          {bio.paragraph}
         </p>
       </section>
 

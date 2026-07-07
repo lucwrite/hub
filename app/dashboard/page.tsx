@@ -1,12 +1,15 @@
 import { PROJECTS } from "@/lib/projects";
 import { fetchStatus } from "@/lib/fetchStatus";
+import { getBio } from "@/lib/getBio";
+import BioEditor from "@/components/BioEditor";
 
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const results = await Promise.all(
-    PROJECTS.map(async (p) => ({ project: p, result: await fetchStatus(p.statusEndpoint) }))
-  );
+  const [results, bio] = await Promise.all([
+    Promise.all(PROJECTS.map(async (p) => ({ project: p, result: await fetchStatus(p.statusEndpoint) }))),
+    getBio(),
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-12 sm:px-8">
@@ -25,6 +28,10 @@ export default async function Dashboard() {
         >
           ← Public portfolio
         </a>
+      </div>
+
+      <div className="mb-8">
+        <BioEditor initial={bio} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
