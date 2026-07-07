@@ -16,10 +16,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-function EmptyState({ children }: { children: React.ReactNode }) {
-  return <p className={`text-sm ${MUTED}`}>{children}</p>;
-}
-
 export default async function Portfolio() {
   const [bio, presentations] = await Promise.all([getBio(), getPresentations()]);
 
@@ -36,30 +32,25 @@ export default async function Portfolio() {
         </p>
       </section>
 
-      {/* Projects (filterable: Application / Website / Resource) */}
+      {/* Projects (filterable: Application / Website / Misc) */}
       <section className="mb-24">
         <SectionLabel>Projects</SectionLabel>
         <ProjectsList projects={PROJECTS} />
       </section>
 
-      {/* Presentations */}
+      {/* Presentations — its own high-level section, not a Projects filter */}
       <section className="mb-24">
         <SectionLabel>Presentations</SectionLabel>
         {presentations.length === 0 ? (
-          <EmptyState>Talks and workshops will show up here.</EmptyState>
+          <p className={`text-sm ${MUTED}`}>Talks and workshops will show up here.</p>
         ) : (
-          <div className="flex flex-col gap-14">
-            {presentations.map((p) => (
-              <div key={p.id}>
+          <div className="flex flex-col">
+            {presentations.map((p, i) => (
+              <div key={p.id} className={`py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}>
                 <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
                 <p className={`mt-1 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
                 <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#d2d2d7] dark:border-[#424245]">
-                  <iframe
-                    src={p.embedUrl}
-                    className="h-full w-full"
-                    allowFullScreen
-                    loading="lazy"
-                  />
+                  <iframe src={p.embedUrl} className="h-full w-full" allowFullScreen loading="lazy" />
                 </div>
               </div>
             ))}

@@ -1,20 +1,17 @@
-export type Category = "Application" | "Website" | "Misc" | "Presentation";
+export type Category = "Application" | "Website" | "Misc";
 
-export const CATEGORIES: Category[] = ["Application", "Website", "Misc", "Presentation"];
+export const CATEGORIES: Category[] = ["Application", "Website", "Misc"];
 
 export interface Project {
   id: string;
   name: string;
-  /** Omitted for Presentation-category items — those render as an inline embed instead of a link. */
   url?: string;
-  /** Only apps with a live backend expose this — Misc/Presentation entries typically won't. */
+  /** Only apps with a live backend expose this — Misc entries typically won't. */
   statusEndpoint?: string;
   category: Category;
   tagline: string;
   description: string;
   tags: string[];
-  /** Presentation-category items only — rendered as a responsive iframe instead of a link card. */
-  embedUrl?: string;
 }
 
 /**
@@ -23,10 +20,10 @@ export interface Project {
  * new item to either surface is one entry here — apps that expose the
  * shared {app, url, stats, updatedAt} contract at `statusEndpoint` get
  * picked up by the dashboard automatically; Misc entries just omit that
- * field. Presentation-category items are NOT added here — they're
- * DB-backed (lib/getPresentations.ts) and merged into the combined list at
- * render time in app/page.tsx, since they're managed self-service from
- * /dashboard rather than hardcoded.
+ * field. Presentations are a separate, DB-backed, self-service section
+ * (lib/getPresentations.ts) rendered on their own in app/page.tsx — not a
+ * Project category, since they're their own high-level section rather than
+ * a filter within Projects.
  */
 export const PROJECTS: Project[] = [
   {
