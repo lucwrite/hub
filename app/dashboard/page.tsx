@@ -6,8 +6,9 @@ import BioEditor from "@/components/BioEditor";
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
+  const withStatus = PROJECTS.filter((p) => p.statusEndpoint);
   const [results, bio] = await Promise.all([
-    Promise.all(PROJECTS.map(async (p) => ({ project: p, result: await fetchStatus(p.statusEndpoint) }))),
+    Promise.all(withStatus.map(async (p) => ({ project: p, result: await fetchStatus(p.statusEndpoint!) }))),
     getBio(),
   ]);
 

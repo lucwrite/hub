@@ -1,7 +1,7 @@
 import { PROJECTS } from "@/lib/projects";
 import { PRESENTATIONS } from "@/lib/presentations";
-import { OPEN_RESOURCES } from "@/lib/resources";
 import { getBio } from "@/lib/getBio";
+import ProjectsList from "@/components/ProjectsList";
 
 export const dynamic = "force-dynamic";
 
@@ -36,38 +36,10 @@ export default async function Portfolio() {
         </p>
       </section>
 
-      {/* Projects */}
+      {/* Projects (filterable: Application / Website / Resource) */}
       <section className="mb-24">
         <SectionLabel>Projects</SectionLabel>
-        <div className="flex flex-col">
-          {PROJECTS.map((p, i) => (
-            <a
-              key={p.id}
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`group py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className={`text-lg font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#0071e3] dark:text-[#f5f5f7] dark:group-hover:text-[#2997ff]`}>
-                  {p.name}
-                </h3>
-                <span className={`shrink-0 text-sm ${ACCENT} opacity-0 transition-opacity group-hover:opacity-100`}>
-                  Visit →
-                </span>
-              </div>
-              <p className={`mt-1 text-sm font-medium ${MUTED}`}>{p.tagline}</p>
-              <p className={`mt-3 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
-              <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1">
-                {p.tags.map((tag) => (
-                  <span key={tag} className={`text-xs ${MUTED}`}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </a>
-          ))}
-        </div>
+        <ProjectsList projects={PROJECTS} />
       </section>
 
       {/* Presentations */}
@@ -81,7 +53,7 @@ export default async function Portfolio() {
               <div key={p.id} className={`py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}>
                 {p.url ? (
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="group">
-                    <h3 className={`text-lg font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#0071e3] dark:text-[#f5f5f7] dark:group-hover:text-[#2997ff]`}>
+                    <h3 className="text-lg font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#0071e3] dark:text-[#f5f5f7] dark:group-hover:text-[#2997ff]">
                       {p.title}
                     </h3>
                   </a>
@@ -91,31 +63,6 @@ export default async function Portfolio() {
                 {p.date && <p className={`mt-1 text-sm ${MUTED}`}>{p.date}</p>}
                 <p className={`mt-3 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Open Resources */}
-      <section className="mb-24">
-        <SectionLabel>Open Resources</SectionLabel>
-        {OPEN_RESOURCES.length === 0 ? (
-          <EmptyState>Free templates, guides, and tools will show up here.</EmptyState>
-        ) : (
-          <div className="flex flex-col">
-            {OPEN_RESOURCES.map((r, i) => (
-              <a
-                key={r.id}
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}
-              >
-                <h3 className={`text-lg font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#0071e3] dark:text-[#f5f5f7] dark:group-hover:text-[#2997ff]`}>
-                  {r.title}
-                </h3>
-                <p className={`mt-3 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{r.description}</p>
-              </a>
             ))}
           </div>
         )}
