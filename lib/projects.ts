@@ -1,5 +1,12 @@
-export type Category = "Application" | "Website" | "Misc";
+export type Category = "Application" | "Website" | "Misc" | "Presentation";
 
+/**
+ * Filter tabs shown on the Projects section, and the categories a Project
+ * entry can carry. "Presentation" is a peer Category value type-wise (used
+ * to label items in the separate Presentations section of app/page.tsx),
+ * but is deliberately excluded here — Presentations are DB-backed and never
+ * appear in PROJECTS, so including it would render an always-empty tab.
+ */
 export const CATEGORIES: Category[] = ["Application", "Website", "Misc"];
 
 export interface Project {

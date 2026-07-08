@@ -1,9 +1,12 @@
 import { PROJECTS } from "@/lib/projects";
+import type { Category } from "@/lib/projects";
 import { getBio } from "@/lib/getBio";
 import { getPresentations } from "@/lib/getPresentations";
 import ProjectsList from "@/components/ProjectsList";
 
 export const dynamic = "force-dynamic";
+
+const PRESENTATION_CATEGORY: Category = "Presentation";
 
 const ACCENT = "text-[#0071e3] dark:text-[#2997ff]";
 const MUTED = "text-[#6e6e73] dark:text-[#86868b]";
@@ -49,7 +52,7 @@ export default async function Portfolio() {
               <div key={p.id} className={`py-7 ${i > 0 ? "border-t border-[#d2d2d7] dark:border-[#424245]" : ""}`}>
                 <div className="flex items-baseline gap-2.5">
                   <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
-                  <span className={`text-xs font-medium uppercase tracking-wide ${MUTED}`}>Presentation</span>
+                  <span className={`text-xs font-medium uppercase tracking-wide ${MUTED}`}>{PRESENTATION_CATEGORY}</span>
                 </div>
                 <p className={`mt-1 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
                 <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#d2d2d7] dark:border-[#424245]">
