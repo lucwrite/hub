@@ -1,24 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Project, Category } from "@/lib/projects";
 import { CATEGORIES } from "@/lib/projects";
 import type { Presentation } from "@/lib/db/schema";
 
 const ACCENT = "text-[#0071e3] dark:text-[#2997ff]";
 const MUTED = "text-[#6e6e73] dark:text-[#86868b]";
+const CARD = "rounded-2xl bg-white/50 p-6 shadow-[0_4px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(0,113,227,0.25)] dark:bg-white/[0.035] dark:hover:shadow-[0_12px_32px_-12px_rgba(41,151,255,0.25)]";
 
 type Filter = "All" | Category | "Presentations";
 
-function Card({ p, bordered }: { p: Project; bordered: boolean }) {
-  const borderClass = bordered ? "border-t border-[#d2d2d7] dark:border-[#424245]" : "";
+const cardMotion = {
+  initial: { opacity: 0, y: 12, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: -8, scale: 0.98 },
+  transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] as const },
+};
 
+function Card({ p }: { p: Project }) {
   return (
-    <a
+    <motion.a
+      layout
+      {...cardMotion}
       href={p.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group block py-7 ${borderClass}`}
+      className={`group block ${CARD}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-baseline gap-2.5">
@@ -40,24 +49,22 @@ function Card({ p, bordered }: { p: Project; bordered: boolean }) {
           </span>
         ))}
       </div>
-    </a>
+    </motion.a>
   );
 }
 
-function PresentationCard({ p, bordered }: { p: Presentation; bordered: boolean }) {
-  const borderClass = bordered ? "border-t border-[#d2d2d7] dark:border-[#424245]" : "";
-
+function PresentationCard({ p }: { p: Presentation }) {
   return (
-    <div className={`py-7 ${borderClass}`}>
+    <motion.div layout {...cardMotion} className={CARD}>
       <div className="flex items-baseline gap-2.5">
         <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
         <span className={`text-xs font-medium uppercase tracking-wide ${MUTED}`}>Presentation</span>
       </div>
       <p className={`mt-1 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
-      <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#d2d2d7] dark:border-[#424245]">
+      <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl">
         <iframe src={p.embedUrl} className="h-full w-full" allowFullScreen loading="lazy" />
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -80,42 +87,52 @@ export default function ProjectsList({
 
   const filteredProjects = filter === "All" || filter === "Presentations" ? projects : projects.filter((p) => p.category === filter);
 
+  const items =
+    filter === "Presentations"
+      ? presentations.length === 0
+        ? [
+            <motion.p key="empty-pres" {...cardMotion} className={`text-sm ${MUTED}`}>
+              Talks and workshops will show up here.
+            </motion.p>,
+          ]
+        : presentations.map((p) => <PresentationCard key={p.id} p={p} />)
+      : filteredProjects.length === 0
+        ? [
+            <motion.p key="empty-proj" {...cardMotion} className={`text-sm ${MUTED}`}>
+              Nothing in this category yet.
+            </motion.p>,
+          ]
+        : filteredProjects.map((p) => <Card key={p.id} p={p} />);
+
   return (
     <div>
-      <div className="mb-8 flex flex-wrap gap-x-6 gap-y-2">
+      <div className="mb-8 flex flex-wrap gap-1.5">
         {tabs.map((f) => (
           <button
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`text-sm font-medium transition-colors ${
-              filter === f ? `${ACCENT}` : `${MUTED} hover:text-[#1d1d1f] dark:hover:text-[#f5f5f7]`
+            className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              filter === f ? "text-white dark:text-black" : `${MUTED} hover:text-[#1d1d1f] dark:hover:text-[#f5f5f7]`
             }`}
           >
-            {f} <span className="tabular-nums">({counts[f]})</span>
+            {filter === f && (
+              <motion.span
+                layoutId="tab-pill"
+                className="absolute inset-0 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7]"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            <span className="relative tabular-nums">
+              {f} ({counts[f]})
+            </span>
           </button>
         ))}
       </div>
 
-      {filter === "Presentations" ? (
-        presentations.length === 0 ? (
-          <p className={`text-sm ${MUTED}`}>Talks and workshops will show up here.</p>
-        ) : (
-          <div className="flex flex-col">
-            {presentations.map((p, i) => (
-              <PresentationCard key={p.id} p={p} bordered={i > 0} />
-            ))}
-          </div>
-        )
-      ) : filteredProjects.length === 0 ? (
-        <p className={`text-sm ${MUTED}`}>Nothing in this category yet.</p>
-      ) : (
-        <div className="flex flex-col">
-          {filteredProjects.map((p, i) => (
-            <Card key={p.id} p={p} bordered={i > 0} />
-          ))}
-        </div>
-      )}
+      <div className="flex flex-col gap-4">
+        <AnimatePresence mode="popLayout">{items}</AnimatePresence>
+      </div>
     </div>
   );
 }
