@@ -3,11 +3,12 @@
 import { useState } from "react";
 import type { Project, Category } from "@/lib/projects";
 import { CATEGORIES } from "@/lib/projects";
+import type { Presentation } from "@/lib/db/schema";
 
 const ACCENT = "text-[#0071e3] dark:text-[#2997ff]";
 const MUTED = "text-[#6e6e73] dark:text-[#86868b]";
 
-type Filter = "All" | Category;
+type Filter = "All" | Category | "Presentations";
 
 function Card({ p, bordered }: { p: Project; bordered: boolean }) {
   const borderClass = bordered ? "border-t border-[#d2d2d7] dark:border-[#424245]" : "";
@@ -43,20 +44,46 @@ function Card({ p, bordered }: { p: Project; bordered: boolean }) {
   );
 }
 
-export default function ProjectsList({ projects }: { projects: Project[] }) {
+function PresentationCard({ p, bordered }: { p: Presentation; bordered: boolean }) {
+  const borderClass = bordered ? "border-t border-[#d2d2d7] dark:border-[#424245]" : "";
+
+  return (
+    <div className={`py-7 ${borderClass}`}>
+      <div className="flex items-baseline gap-2.5">
+        <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{p.title}</h3>
+        <span className={`text-xs font-medium uppercase tracking-wide ${MUTED}`}>Presentation</span>
+      </div>
+      <p className={`mt-1 max-w-xl text-[15px] leading-relaxed ${MUTED}`}>{p.description}</p>
+      <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#d2d2d7] dark:border-[#424245]">
+        <iframe src={p.embedUrl} className="h-full w-full" allowFullScreen loading="lazy" />
+      </div>
+    </div>
+  );
+}
+
+export default function ProjectsList({
+  projects,
+  presentations,
+}: {
+  projects: Project[];
+  presentations: Presentation[];
+}) {
   const [filter, setFilter] = useState<Filter>("All");
+
+  const tabs: Filter[] = ["All", ...CATEGORIES, "Presentations"];
 
   const counts = {
     All: projects.length,
     ...Object.fromEntries(CATEGORIES.map((c) => [c, projects.filter((p) => p.category === c).length])),
+    Presentations: presentations.length,
   } as Record<Filter, number>;
 
-  const filtered = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+  const filteredProjects = filter === "All" || filter === "Presentations" ? projects : projects.filter((p) => p.category === filter);
 
   return (
     <div>
       <div className="mb-8 flex flex-wrap gap-x-6 gap-y-2">
-        {(["All", ...CATEGORIES] as Filter[]).map((f) => (
+        {tabs.map((f) => (
           <button
             key={f}
             type="button"
@@ -70,11 +97,21 @@ export default function ProjectsList({ projects }: { projects: Project[] }) {
         ))}
       </div>
 
-      {filtered.length === 0 ? (
+      {filter === "Presentations" ? (
+        presentations.length === 0 ? (
+          <p className={`text-sm ${MUTED}`}>Talks and workshops will show up here.</p>
+        ) : (
+          <div className="flex flex-col">
+            {presentations.map((p, i) => (
+              <PresentationCard key={p.id} p={p} bordered={i > 0} />
+            ))}
+          </div>
+        )
+      ) : filteredProjects.length === 0 ? (
         <p className={`text-sm ${MUTED}`}>Nothing in this category yet.</p>
       ) : (
         <div className="flex flex-col">
-          {filtered.map((p, i) => (
+          {filteredProjects.map((p, i) => (
             <Card key={p.id} p={p} bordered={i > 0} />
           ))}
         </div>
