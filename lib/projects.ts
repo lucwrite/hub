@@ -15,6 +15,8 @@ export interface Project {
   url?: string;
   /** Only apps with a live backend expose this — Misc entries typically won't. */
   statusEndpoint?: string;
+  /** Set true to keep a project off the public portfolio list while still showing it on the private /dashboard (if it has a statusEndpoint). */
+  hidden?: boolean;
   category: Category;
   tagline: string;
   description: string;
@@ -109,5 +111,17 @@ export const PROJECTS: Project[] = [
     description:
       "A local CLI (backed by ccusage) that snapshots Claude Code token/cost usage into SQLite for historical trending, then publishes a dashboard covering usage by day/week/month, cache efficiency, session outliers, and rule-based recommendations. Includes a research-sourced energy estimate (with its own full methodology writeup) that translates output tokens into a low/mid/high watt-hour range instead of a single falsely-precise number.",
     tags: ["Python", "SQLite", "ccusage", "Data visualization"],
+  },
+  {
+    id: "regulation-practice",
+    name: "Regulation Practice",
+    url: "https://regulation-practice.vercel.app/practice",
+    statusEndpoint: "https://regulation-practice.vercel.app/api/hub-status",
+    hidden: true,
+    category: "Application",
+    tagline: "A private, local-first emotional regulation workbook",
+    description:
+      "A 7-day DBT-informed practice covering five exercises — emotional thermometer, chain analysis, STOP pause protocol, curious mind, and after-action review. All entries persist in the browser's local storage only, no account or server-side data.",
+    tags: ["Next.js", "TypeScript", "Local storage"],
   },
 ];

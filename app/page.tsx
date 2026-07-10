@@ -38,7 +38,7 @@ export default async function Portfolio() {
       {/* Projects (filterable: Application / Website / Misc) */}
       <section className="mb-24">
         <SectionLabel>Projects</SectionLabel>
-        <ProjectsList projects={PROJECTS} />
+        <ProjectsList projects={PROJECTS.filter((p) => !p.hidden)} />
       </section>
 
       {/* Presentations — its own high-level section, not a Projects filter */}
