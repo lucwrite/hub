@@ -3,49 +3,33 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Ambient animated blob field behind the public portfolio, plus one blob
- * that follows the pointer with viscous easing (lerp toward the cursor each
- * frame rather than snapping to it, so it reads as "dragging" liquid rather
- * than a cursor-attached sticker). Pure CSS/SVG (no WebGL/canvas) — an SVG
- * "goo" filter (blur + contrast) makes overlapping blurred circles merge
- * into a single liquid surface, which is why the cursor blob visually melds
- * into the ambient ones as it passes near them. Kept to the site's existing
- * accent blue rather than a rainbow gradient, per Lucas's "keep the calm
- * foundation" direction. Respects prefers-reduced-motion by freezing
- * everything (including pointer tracking) in place.
+ * Ambient animated blob field behind the public portfolio. Pure CSS/SVG
+ * (no WebGL/canvas) — an SVG "goo" filter (blur + contrast) makes
+ * overlapping blurred circles merge into a single liquid surface as they
+ * drift. Kept to the site's existing accent-blue family rather than a
+ * rainbow gradient, per Lucas's "keep the calm foundation" direction.
+ *
+ * Cursor interaction (kept deliberately simple per Lucas's request — an
+ * earlier version had one blob physically drag toward the cursor, which he
+ * didn't like): horizontal cursor position slowly hue-rotates the whole
+ * blob field within a narrow range, so the color drifts gently as you move
+ * rather than blobs chasing the pointer. The slowness comes from a long CSS
+ * `transition` on `filter` — JS just sets a CSS variable on pointermove,
+ * the easing is free.
  */
 export default function LiquidBackground() {
-  const cursorBlobRef = useRef<HTMLSpanElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let x = targetX;
-    let y = targetY;
-    let raf = 0;
-
     const onMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+      const pct = e.clientX / window.innerWidth; // 0 (left) .. 1 (right)
+      const hue = (pct - 0.5) * 40; // -20deg .. +20deg — stays in the blue family
+      fieldRef.current?.style.setProperty("--hue-shift", `${hue}deg`);
     };
     window.addEventListener("pointermove", onMove);
-
-    const tick = () => {
-      // Viscous easing: the blob drags behind the cursor instead of snapping to it.
-      x += (targetX - x) * 0.06;
-      y += (targetY - y) * 0.06;
-      const el = cursorBlobRef.current;
-      if (el) el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
-    };
+    return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
   return (
@@ -65,18 +49,21 @@ export default function LiquidBackground() {
         </defs>
       </svg>
 
-      <div className="absolute inset-0 [filter:url(#liquid-goo)]">
+      <div ref={fieldRef} className="blob-field absolute inset-0">
         <span className="blob blob-1" />
         <span className="blob blob-2" />
         <span className="blob blob-3" />
         <span className="blob blob-4" />
-        <span ref={cursorBlobRef} className="blob blob-cursor" />
       </div>
 
       {/* Soft wash over the blobs so they read as background, not foreground shapes */}
       <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] dark:bg-black/70" />
 
       <style>{`
+        .blob-field {
+          filter: url(#liquid-goo) hue-rotate(var(--hue-shift, 0deg));
+          transition: filter 2.5s ease-out;
+        }
         .blob {
           position: absolute;
           border-radius: 9999px;
@@ -88,7 +75,6 @@ export default function LiquidBackground() {
         .blob-2 { top: 45%; right: 5%; width: 34vmax; height: 34vmax; animation: float-b 32s ease-in-out infinite; }
         .blob-3 { bottom: 5%; left: 20%; width: 30vmax; height: 30vmax; animation: float-c 22s ease-in-out infinite; }
         .blob-4 { top: 25%; left: 45%; width: 22vmax; height: 22vmax; animation: float-d 19s ease-in-out infinite; }
-        .blob-cursor { top: 50%; left: 50%; width: 24vmax; height: 24vmax; transform: translate(-50%, -50%); transition: opacity 0.4s; }
 
         @keyframes float-a {
           0%, 100% { transform: translate(0, 0) scale(1); }
@@ -116,7 +102,7 @@ export default function LiquidBackground() {
 
         @media (prefers-reduced-motion: reduce) {
           .blob { animation: none !important; }
-          .blob-cursor { display: none; }
+          .blob-field { transition: none; }
         }
       `}</style>
     </div>
