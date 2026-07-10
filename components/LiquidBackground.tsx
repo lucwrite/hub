@@ -16,7 +16,21 @@ import { useEffect, useRef } from "react";
  * rather than blobs chasing the pointer. The slowness comes from a long CSS
  * `transition` on `filter` — JS just sets a CSS variable on pointermove,
  * the easing is free.
+ *
+ * Layout note: the outer box is deliberately larger than the viewport
+ * (bled out by 20vmax on every side) and the filtered blob-field is
+ * re-centered to exactly the viewport within it. The goo filter's blur
+ * needs room to fade to transparent before anything clips it — when the
+ * filtered element's own edge *was* the clip boundary (an earlier version
+ * had both at inset-0), the blur got truncated mid-fade and the contrast
+ * matrix turned that truncation into a hard, visible colored line (this
+ * showed up as a bar at the bottom of the screen, where one blob sits close
+ * to the edge). The outer box stays `fixed`, so being larger than the
+ * viewport doesn't add page scroll — anything past the actual viewport
+ * simply isn't rendered on screen regardless.
  */
+const BLEED = "20vmax";
+
 export default function LiquidBackground() {
   const fieldRef = useRef<HTMLDivElement>(null);
 
@@ -33,7 +47,11 @@ export default function LiquidBackground() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div
+      aria-hidden
+      className="pointer-events-none fixed -z-10 overflow-hidden"
+      style={{ inset: `-${BLEED}` }}
+    >
       <svg className="absolute h-0 w-0">
         <defs>
           <filter id="liquid-goo">
@@ -49,7 +67,7 @@ export default function LiquidBackground() {
         </defs>
       </svg>
 
-      <div ref={fieldRef} className="blob-field absolute inset-0">
+      <div ref={fieldRef} className="blob-field absolute" style={{ inset: BLEED }}>
         <span className="blob blob-1" />
         <span className="blob blob-2" />
         <span className="blob blob-3" />
@@ -57,7 +75,7 @@ export default function LiquidBackground() {
       </div>
 
       {/* Soft wash over the blobs so they read as background, not foreground shapes */}
-      <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] dark:bg-black/70" />
+      <div className="absolute bg-white/70 backdrop-blur-[2px] dark:bg-black/70" style={{ inset: BLEED }} />
 
       <style>{`
         .blob-field {
