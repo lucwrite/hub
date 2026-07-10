@@ -99,4 +99,15 @@ export const PROJECTS: Project[] = [
       "A companion tracker covering group standings, the knockout bracket, live scores, and top scorers for the 2026 tournament, built on the same live sports data feed as World Cup Radio.",
     tags: ["React", "Vite", "Live sports data"],
   },
+  {
+    id: "claude-usage-dashboard",
+    name: "Claude Usage Dashboard",
+    url: "https://claude-usage-dashboard-psi.vercel.app",
+    statusEndpoint: "https://claude-usage-dashboard-psi.vercel.app/api/hub-status",
+    category: "Application",
+    tagline: "Tracks Claude Code usage over time, with a real energy-cost estimate",
+    description:
+      "A local CLI (backed by ccusage) that snapshots Claude Code token/cost usage into SQLite for historical trending, then publishes a dashboard covering usage by day/week/month, cache efficiency, session outliers, and rule-based recommendations. Includes a research-sourced energy estimate (with its own full methodology writeup) that translates output tokens into a low/mid/high watt-hour range instead of a single falsely-precise number.",
+    tags: ["Python", "SQLite", "ccusage", "Data visualization"],
+  },
 ];
