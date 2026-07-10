@@ -1,15 +1,53 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 /**
- * Ambient animated blob field behind the public portfolio. Pure CSS (no
- * WebGL/canvas) — an SVG "goo" filter (blur + contrast) makes overlapping
- * blurred circles merge into a single liquid surface as they drift, which
- * is the classic gooey/liquid effect without any runtime cost beyond a few
- * blurred divs. Kept to the site's existing accent blue rather than a
- * rainbow gradient, per Lucas's "keep the calm foundation" direction.
- * Respects prefers-reduced-motion by freezing the blobs in place.
+ * Ambient animated blob field behind the public portfolio, plus one blob
+ * that follows the pointer with viscous easing (lerp toward the cursor each
+ * frame rather than snapping to it, so it reads as "dragging" liquid rather
+ * than a cursor-attached sticker). Pure CSS/SVG (no WebGL/canvas) — an SVG
+ * "goo" filter (blur + contrast) makes overlapping blurred circles merge
+ * into a single liquid surface, which is why the cursor blob visually melds
+ * into the ambient ones as it passes near them. Kept to the site's existing
+ * accent blue rather than a rainbow gradient, per Lucas's "keep the calm
+ * foundation" direction. Respects prefers-reduced-motion by freezing
+ * everything (including pointer tracking) in place.
  */
 export default function LiquidBackground() {
+  const cursorBlobRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let x = targetX;
+    let y = targetY;
+    let raf = 0;
+
+    const onMove = (e: PointerEvent) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+    };
+    window.addEventListener("pointermove", onMove);
+
+    const tick = () => {
+      // Viscous easing: the blob drags behind the cursor instead of snapping to it.
+      x += (targetX - x) * 0.06;
+      y += (targetY - y) * 0.06;
+      const el = cursorBlobRef.current;
+      if (el) el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <svg className="absolute h-0 w-0">
@@ -32,6 +70,7 @@ export default function LiquidBackground() {
         <span className="blob blob-2" />
         <span className="blob blob-3" />
         <span className="blob blob-4" />
+        <span ref={cursorBlobRef} className="blob blob-cursor" />
       </div>
 
       {/* Soft wash over the blobs so they read as background, not foreground shapes */}
@@ -45,11 +84,11 @@ export default function LiquidBackground() {
           opacity: 0.5;
           will-change: transform;
         }
-        :global(.dark) .blob { opacity: 0.35; }
         .blob-1 { top: 8%; left: 8%; width: 42vmax; height: 42vmax; animation: float-a 26s ease-in-out infinite; }
         .blob-2 { top: 45%; right: 5%; width: 34vmax; height: 34vmax; animation: float-b 32s ease-in-out infinite; }
         .blob-3 { bottom: 5%; left: 20%; width: 30vmax; height: 30vmax; animation: float-c 22s ease-in-out infinite; }
         .blob-4 { top: 25%; left: 45%; width: 22vmax; height: 22vmax; animation: float-d 19s ease-in-out infinite; }
+        .blob-cursor { top: 50%; left: 50%; width: 24vmax; height: 24vmax; transform: translate(-50%, -50%); transition: opacity 0.4s; }
 
         @keyframes float-a {
           0%, 100% { transform: translate(0, 0) scale(1); }
@@ -71,8 +110,13 @@ export default function LiquidBackground() {
           70% { transform: translate(7vmax, 3vmax) scale(1.05); }
         }
 
+        @media (prefers-color-scheme: dark) {
+          .blob { opacity: 0.35; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
           .blob { animation: none !important; }
+          .blob-cursor { display: none; }
         }
       `}</style>
     </div>
