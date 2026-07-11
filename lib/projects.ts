@@ -1,4 +1,4 @@
-export type Category = "Application" | "Website" | "Misc" | "Presentation";
+export type Category = "Application" | "Website" | "Presentation";
 
 /**
  * The categories a Project entry can carry, and the CATEGORIES-derived tabs
@@ -7,14 +7,17 @@ export type Category = "Application" | "Website" | "Misc" | "Presentation";
  * excluded here since Presentations are DB-backed and never appear in
  * PROJECTS — ProjectsList appends its own "Presentations" tab manually,
  * backed by a separate `presentations` prop rather than this array.
+ *
+ * No "All" or "Misc" tab (removed 2026-07-10) — every project fits a real
+ * category now, and there's no catch-all tab to browse everything at once.
  */
-export const CATEGORIES: Category[] = ["Application", "Website", "Misc"];
+export const CATEGORIES: Category[] = ["Application", "Website"];
 
 export interface Project {
   id: string;
   name: string;
   url?: string;
-  /** Only apps with a live backend expose this — Misc entries typically won't. */
+  /** Only apps with a live backend expose this — resource-style entries typically won't. */
   statusEndpoint?: string;
   /** Set true to keep a project off the public portfolio list while still showing it on the private /dashboard (if it has a statusEndpoint). */
   hidden?: boolean;

@@ -10,7 +10,7 @@ const ACCENT = "text-[#0071e3] dark:text-[#2997ff]";
 const MUTED = "text-[#6e6e73] dark:text-[#86868b]";
 const CARD = "rounded-2xl bg-white/50 p-6 shadow-[0_4px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(0,113,227,0.25)] dark:bg-white/[0.035] dark:hover:shadow-[0_12px_32px_-12px_rgba(41,151,255,0.25)]";
 
-type Filter = "All" | Category | "Presentations";
+type Filter = Category | "Presentations";
 
 const cardMotion = {
   initial: { opacity: 0, y: 12, scale: 0.98 },
@@ -75,17 +75,16 @@ export default function ProjectsList({
   projects: Project[];
   presentations: Presentation[];
 }) {
-  const [filter, setFilter] = useState<Filter>("All");
+  const [filter, setFilter] = useState<Filter>(CATEGORIES[0]);
 
-  const tabs: Filter[] = ["All", ...CATEGORIES, "Presentations"];
+  const tabs: Filter[] = [...CATEGORIES, "Presentations"];
 
   const counts = {
-    All: projects.length,
     ...Object.fromEntries(CATEGORIES.map((c) => [c, projects.filter((p) => p.category === c).length])),
     Presentations: presentations.length,
   } as Record<Filter, number>;
 
-  const filteredProjects = filter === "All" || filter === "Presentations" ? projects : projects.filter((p) => p.category === filter);
+  const filteredProjects = filter === "Presentations" ? projects : projects.filter((p) => p.category === filter);
 
   const items =
     filter === "Presentations"
