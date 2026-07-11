@@ -22,6 +22,8 @@ export interface Project {
   /** Set true to keep a project off the public portfolio list while still showing it on the private /dashboard (if it has a statusEndpoint). */
   hidden?: boolean;
   category: Category;
+  /** Free-text build date/range shown on the card, e.g. "Jul 2026" or "Jun–Jul 2026". */
+  date: string;
   tagline: string;
   description: string;
   tags: string[];
@@ -45,6 +47,7 @@ export const PROJECTS: Project[] = [
     url: "https://job-radar-chi-nine.vercel.app",
     statusEndpoint: "https://job-radar-chi-nine.vercel.app/api/hub-status",
     category: "Application",
+    date: "Jul 2026",
     tagline: "Job-search aggregator for EdTech & corporate training roles",
     description:
       "Pulls live postings from university career sites (Workday, Atom feeds) and government job boards, filtered to education technology, learning design, and corporate training roles in Metro Vancouver. Built to solve my own job search — API integration across mismatched data sources, structured filtering, and a shortlist/notes/export workflow.",
@@ -56,6 +59,7 @@ export const PROJECTS: Project[] = [
     url: "https://stash-phi-roan.vercel.app",
     statusEndpoint: "https://stash-phi-roan.vercel.app/api/hub-status",
     category: "Application",
+    date: "Jul 2026",
     tagline: "Read-it-later app with built-in citation generation",
     description:
       "Combines a Pocket-style save-for-later reading list with Zotero-style citation management — auto-generates APA, MLA, Chicago, and Harvard citations and exports annotated bibliographies. Built around metadata scraping, multi-format export (Excel, PDF), and getting citation formatting genuinely correct rather than approximate.",
@@ -67,6 +71,7 @@ export const PROJECTS: Project[] = [
     url: "https://todo-eight-kappa-37.vercel.app",
     statusEndpoint: "https://todo-eight-kappa-37.vercel.app/api/hub-status",
     category: "Application",
+    date: "Jun–Jul 2026",
     tagline: "Gamified productivity layer on top of Todoist",
     description:
       "Layers points, levels, streaks, and an unlockable rewards shop on top of Todoist's own task data — turns task completion into a habit-building game. Built and iteratively rebalanced based on real usage data, with a full points economy (loot, quests, bounties) tuned to stay motivating without being trivial.",
@@ -78,6 +83,7 @@ export const PROJECTS: Project[] = [
     url: "https://solidify-wheat.vercel.app",
     statusEndpoint: "https://solidify-wheat.vercel.app/api/hub-status",
     category: "Application",
+    date: "Jul 2026",
     tagline: "Turns a 2D image into a full 3D printable model",
     description:
       "Upload a photo, get back a full 3D reconstruction — not just a relief or lithophane — previewable in-browser and downloadable as STL for printing or GLB with color/texture preserved. Built around an async AI generation pipeline (upload, poll, re-host output permanently) with per-browser rate limiting and live cost tracking, since each generation is a real billed API call.",
@@ -89,6 +95,7 @@ export const PROJECTS: Project[] = [
     url: "https://worldcup-radio.vercel.app",
     statusEndpoint: "https://worldcup-radio.vercel.app/api/hub-status",
     category: "Website",
+    date: "Jul 2026",
     tagline: "A retro-dial radio for following World Cup 2026 live",
     description:
       "A tactile, retro-styled radio interface for tracking World Cup 2026 matches as they happen, pulling live schedule and score data from ESPN's API.",
@@ -100,6 +107,7 @@ export const PROJECTS: Project[] = [
     url: "https://world-cup-2026-six-beta.vercel.app",
     statusEndpoint: "https://world-cup-2026-six-beta.vercel.app/api/hub-status",
     category: "Website",
+    date: "Jul 2026",
     tagline: "Standings, brackets, and stats tracker for World Cup 2026",
     description:
       "A companion tracker covering group standings, the knockout bracket, live scores, and top scorers for the 2026 tournament, built on the same live sports data feed as World Cup Radio.",
@@ -111,6 +119,7 @@ export const PROJECTS: Project[] = [
     url: "https://claude-usage-dashboard-psi.vercel.app",
     statusEndpoint: "https://claude-usage-dashboard-psi.vercel.app/api/hub-status",
     category: "Application",
+    date: "Jul 2026",
     tagline: "Tracks Claude Code usage over time, with a real energy-cost estimate",
     description:
       "A local CLI (backed by ccusage) that snapshots Claude Code token/cost usage into SQLite for historical trending, then publishes a dashboard covering usage by day/week/month, cache efficiency, session outliers, and rule-based recommendations. Includes a research-sourced energy estimate (with its own full methodology writeup) that translates output tokens into a low/mid/high watt-hour range instead of a single falsely-precise number.",
@@ -123,6 +132,7 @@ export const PROJECTS: Project[] = [
     statusEndpoint: "https://regulation-practice.vercel.app/api/hub-status",
     hidden: true,
     category: "Application",
+    date: "Jul 2026",
     tagline: "A private, local-first emotional regulation workbook",
     description:
       "A 7-day DBT-informed practice covering five exercises — emotional thermometer, chain analysis, STOP pause protocol, curious mind, and after-action review. All entries persist in the browser's local storage only, no account or server-side data.",

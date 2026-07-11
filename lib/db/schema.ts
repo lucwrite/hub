@@ -20,6 +20,14 @@ export const presentations = pgTable("presentations", {
   description: text("description").notNull(),
   /** Normalized to a docs.google.com/presentation/.../embed URL on save. */
   embedUrl: text("embed_url").notNull(),
+  /**
+   * Free-text event date (e.g. "2024" or "Nov 2024"), entered by hand from
+   * the dashboard — deliberately separate from createdAt, which is just
+   * when the row was inserted (all 19 original rows were bulk-imported
+   * within the same 15 minutes and say nothing about when the talk
+   * actually happened). Null until backfilled.
+   */
+  eventDate: text("event_date"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

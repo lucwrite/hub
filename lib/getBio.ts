@@ -4,9 +4,9 @@ import type { Bio } from "@/lib/db/schema";
 
 const DEFAULT_BIO: Omit<Bio, "id" | "updatedAt"> = {
   name: "Lucas Wright",
-  tagline: "Educator moving into corporate training & EdTech",
+  tagline: "Education and Capability Building",
   paragraph:
-    "K-12 educator based in Vancouver, BC, moving into corporate training and EdTech. I build practical tools to solve problems I actually have — see below.",
+    "Senior Education Consultant at UBC with 14+ years in teaching and learning, an MA in Adult Education, and a focus on learning technology, design, and generative AI. My path ran from the classroom through instructional design into institutional AI strategy — the throughline has always been what actually helps people learn. I build practical tools alongside this work — see below.",
 };
 
 /** Falls back to sensible defaults if the bio table is empty (e.g. before first save). */

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Lucas Wright",
+  title: "Lucas Wright — EdTech Tools & Learning Design",
   description: "Educator building practical tools — portfolio and project showcase",
 };
 

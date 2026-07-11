@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   const description = typeof body?.description === "string" ? body.description.trim() : "";
   const rawUrl = typeof body?.url === "string" ? body.url.trim() : "";
+  const eventDate = typeof body?.eventDate === "string" && body.eventDate.trim() ? body.eventDate.trim() : null;
   if (!title || !description || !rawUrl) {
     return NextResponse.json({ error: "title, description, and url are all required" }, { status: 400 });
   }
@@ -30,6 +31,6 @@ export async function POST(req: NextRequest) {
   }
 
   const db = getDb();
-  const [saved] = await db.insert(presentations).values({ title, description, embedUrl }).returning();
+  const [saved] = await db.insert(presentations).values({ title, description, embedUrl, eventDate }).returning();
   return NextResponse.json(saved);
 }
