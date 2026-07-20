@@ -42,6 +42,18 @@ export interface Project {
  */
 export const PROJECTS: Project[] = [
   {
+    id: "anchor",
+    name: "Anchor",
+    url: "https://anchor-fawn-xi.vercel.app",
+    statusEndpoint: "https://anchor-fawn-xi.vercel.app/api/hub-status",
+    category: "Website",
+    date: "Jul 2026",
+    tagline: "A small gateway page linking to a growing set of mental-health tools",
+    description:
+      "A single hero page for a small suite of mental-health apps — currently Grounded (in-the-moment anxiety techniques) and Regulation Practice (a 7-day emotional-regulation workbook), sharing one visual identity so the tools read as one consistent collection instead of scattered one-offs.",
+    tags: ["Next.js", "Design system"],
+  },
+  {
     id: "job-radar",
     name: "Job Radar",
     url: "https://job-radar-chi-nine.vercel.app",
