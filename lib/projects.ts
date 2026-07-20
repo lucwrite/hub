@@ -67,7 +67,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "todo",
-    name: "Todoist Dashboard",
+    name: "DoDo",
     url: "https://todo-eight-kappa-37.vercel.app",
     statusEndpoint: "https://todo-eight-kappa-37.vercel.app/api/hub-status",
     category: "Application",
@@ -124,6 +124,18 @@ export const PROJECTS: Project[] = [
     description:
       "A local CLI (backed by ccusage) that snapshots Claude Code token/cost usage into SQLite for historical trending, then publishes a dashboard covering usage by day/week/month, cache efficiency, session outliers, and rule-based recommendations. Includes a research-sourced energy estimate (with its own full methodology writeup) that translates output tokens into a low/mid/high watt-hour range instead of a single falsely-precise number.",
     tags: ["Python", "SQLite", "ccusage", "Data visualization"],
+  },
+  {
+    id: "grounded",
+    name: "Grounded",
+    url: "https://grounded-lucwrite.vercel.app",
+    statusEndpoint: "https://grounded-lucwrite.vercel.app/api/hub-status",
+    category: "Application",
+    date: "Jul 2026",
+    tagline: "In-the-moment anxiety relief techniques with guided interactive tools",
+    description:
+      "Twelve evidence-informed anxiety-relief techniques — breathing exercises, sensory grounding, muscle relaxation, and more — each with its own guided interactive tool (animated breathing timer, countdown, or step-through) and a true full-screen focus mode. Uses symptom-based filtering to surface relevant techniques instead of asking someone mid-anxiety to browse a full catalogue.",
+    tags: ["Next.js", "React", "UX design", "Accessibility"],
   },
   {
     id: "regulation-practice",
