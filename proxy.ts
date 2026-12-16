@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAuthed } from "./lib/gate";
 
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Only the private dashboard is gated — the portfolio at "/" is public.
@@ -9,7 +10,7 @@ export function proxy(req: NextRequest) {
   }
 
   const auth = req.cookies.get("hub_auth");
-  if (!auth || auth.value !== "1") {
+  if (!(await isAuthed(auth?.value))) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 

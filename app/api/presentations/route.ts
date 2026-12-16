@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAuthed } from "@/lib/gate";
 import { getDb } from "@/lib/db";
 import { presentations } from "@/lib/db/schema";
 import { getPresentations } from "@/lib/getPresentations";
@@ -12,7 +13,7 @@ export async function GET() {
 /** Write endpoint — proxy.ts only gates /dashboard, so this checks hub_auth itself. */
 export async function POST(req: NextRequest) {
   const auth = req.cookies.get("hub_auth");
-  if (!auth || auth.value !== "1") {
+  if (!(await isAuthed(auth?.value))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

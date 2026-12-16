@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAuthed } from "@/lib/gate";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { bio } from "@/lib/db/schema";
@@ -16,7 +17,7 @@ export async function GET() {
  */
 export async function PATCH(req: NextRequest) {
   const auth = req.cookies.get("hub_auth");
-  if (!auth || auth.value !== "1") {
+  if (!(await isAuthed(auth?.value))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

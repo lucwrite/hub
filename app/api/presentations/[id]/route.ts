@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAuthed } from "@/lib/gate";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { presentations } from "@/lib/db/schema";
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = req.cookies.get("hub_auth");
-  if (!auth || auth.value !== "1") {
+  if (!(await isAuthed(auth?.value))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -18,7 +19,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 /** Lets the dashboard backfill/edit eventDate on an existing row without a delete + re-add round trip. */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = req.cookies.get("hub_auth");
-  if (!auth || auth.value !== "1") {
+  if (!(await isAuthed(auth?.value))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
